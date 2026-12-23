@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML Ustasi — Interaktiv O'rgatuvchi O'yin</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js for sound effects (no external audio URLs needed) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.min.js"></script>
+    <!-- Google Fonts: Fredoka & Fira Code for playful, readable UI -->
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@500;700&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
+            min-height: 100vh;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+        .code-font {
+            font-family: 'Fira Code', monospace;
+        }
+        /* Playful 3D Button Effects */
+        .btn-3d {
+            transition: all 0.1s ease;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.3);
+        }
+        .btn-3d:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 rgba(0,0,0,0.3);
+        }
+        .tag-chip {
+            transition: all 0.15s ease;
+            box-shadow: 0 3px 0 #1e293b;
+        }
+        .tag-chip:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 0 #1e293b;
+        }
+        .tag-chip:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #1e293b;
+        }
+        /* Preview Canvas Styling (looks like a clean kid-friendly website) */
+        #preview-frame {
+            background-color: #ffffff;
+            color: #1e293b;
+            font-family: 'Fredoka', sans-serif;
+        }
+        #preview-frame h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #2563eb;
+            margin-bottom: 0.75rem;
+            line-height: 1.2;
+        }
+        #preview-frame h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #4f46e5;
+            margin-bottom: 0.5rem;
+        }
+        #preview-frame p {
+            font-size: 1.125rem;
+            line-height: 1.6;
+            color: #334155;
+            margin-bottom: 0.75rem;
+        }
+        #preview-frame b, #preview-frame strong {
+            font-weight: 700;
+            color: #0f172a;
+        }
+        #preview-frame i, #preview-frame em {
+            font-style: italic;
+            color: #7c3aed;
+        }
+        #preview-frame button {
+            background: linear-gradient(to right, #f59e0b, #ea580c);
+            color: white;
+            font-weight: 600;
+            padding: 0.6rem 1.4rem;
+            border-radius: 0.75rem;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #c2410c;
+            margin-top: 0.5rem;
+            font-size: 1.1rem;
+        }
+        #preview-frame button:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #c2410c;
+        }
+        #preview-frame a {
+            color: #0284c7;
+            text-decoration: underline;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        #preview-frame ul {
+            list-style-type: disc;
+            padding-left: 1.75rem;
+            font-size: 1.125rem;
+            color: #334155;
+            margin-top: 0.5rem;
+        }
+        #preview-frame li {
+            margin-bottom: 0.25rem;
+        }
+        #preview-frame img {
+            max-width: 220px;
+            border-radius: 1rem;
+            border: 4px solid #e2e8f0;
+            margin-top: 0.5rem;
+            display: block;
+        }
+        /* Subtle float animation */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+        /* Confetti canvas */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+        /* Error shake animation for code editor */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.35s ease-in-out;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen p-3 sm:p-5">
+
+    <!-- Confetti Canvas -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Header -->
+    <header class="max-w-6xl w-full mx-auto flex flex-wrap items-center justify-between gap-3 bg-slate-900/70 backdrop-blur-md border border-indigo-400/30 rounded-2xl p-3 sm:p-4 mb-4 shadow-xl">
+        <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-2xl shadow-lg animate-float">
+                🚀
+            </div>
+            <div>
+                <h1 class="text-xl sm:text-2xl font-bold text-white tracking-wide leading-tight">HTML Ustasi</h1>
+                <p class="text-xs sm:text-sm text-indigo-200">5–6 sinflar uchun interaktiv dars-o'yin</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3 sm:gap-5">
+            <!-- Level Progress -->
+            <div class="bg-slate-800/80 border border-slate-700 rounded-xl px-3 py-1.5 flex items-center gap-2">
+                <span class="text-indigo-300 text-sm font-medium">Bosqich:</span>
+                <span id="level-indicator" class="text-amber-400 font-bold text-lg">1 / 6</span>
+            </div>
+            <!-- Score Stars -->
+            <div class="bg-slate-800/80 border border-slate-700 rounded-xl px-3 py-1.5 flex items-center gap-1.5">
+                <span class="text-xl">⭐</span>
+                <span id="score-display" class="text-white font-bold text-lg">0</span>
+            </div>
+            <!-- Sound Toggle -->
+            <button id="sound-toggle" class="p-2.5 bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-xl text-xl transition" title="Ovozni yoqish/o'chirish">
+                🔊
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Game Container -->
+    <main class="max-w-6xl w-full mx-auto flex-1 flex flex-col gap-4">
+        
+        <!-- Mission Card -->
+        <section class="bg-gradient-to-r from-indigo-900/90 to-purple-900/90 border border-indigo-400/40 rounded-2xl p-4 sm:p-5 shadow-xl relative overflow-hidden">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="flex-1">
+                    <div class="flex items-center gap-2 mb-1">
+                        <span id="mission-badge" class="bg-amber-400 text-slate-900 text-xs font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider">1-Topshiriq</span>
+                        <span id="mission-tag-badge" class="bg-indigo-700 text-cyan-300 code-font text-xs font-bold px-2.5 py-0.5 rounded-full border border-cyan-400/30">&lt;h1&gt; ... &lt;/h1&gt;</span>
+                    </div>
+                    <h2 id="mission-title" class="text-xl sm:text-2xl font-bold text-white mb-1">Katta sarlavha yaratish</h2>
+                    <p id="mission-desc" class="text-indigo-100 text-sm sm:text-base leading-relaxed">
+                        Saytingizga chiroyli nom bering! <code class="bg-slate-900/60 text-cyan-300 px-1.5 py-0.5 rounded code-font">&lt;h1&gt;</code> va <code class="bg-slate-900/60 text-cyan-300 px-1.5 py-0.5 rounded code-font">&lt;/h1&gt;</code> teglari orasiga <b>Salom Dunyo</b> deb yozing.
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="hint-btn" class="btn-3d bg-sky-500 hover:bg-sky-400 text-white font-semibold px-4 py-2 rounded-xl text-sm flex items-center gap-1.5">
+                        💡 Yordam
+                    </button>
+                    <button id="reset-btn" class="btn-3d bg-slate-700 hover:bg-slate-600 text-slate-100 font-semibold px-4 py-2 rounded-xl text-sm flex items-center gap-1.5">
+                        🔄 Tozalash
+                    </button>
+                </div>
+            </div>
+            <!-- Hint Box (Hidden by default) -->
+            <div id="hint-box" class="hidden mt-3 bg-slate-900/80 border border-sky-400/40 rounded-xl p-3 text-sm text-sky-200 flex items-center gap-2">
+                <span>💡</span>
+                <span id="hint-text">Misol: <code class="text-amber-300 code-font">&lt;h1&gt;Salom Dunyo&lt;/h1&gt;</code></span>
+            </div>
+        </section>
+
+        <!-- Level Selector Pills -->
+        <div id="level-pills" class="flex flex-wrap gap-2 justify-center sm:justify-start">
+            <!-- Generated by JS -->
+        </div>
+
+        <!-- Split Workspace: Editor & Live Browser -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 flex-1">
+            
+            <!-- Left: Code Editor -->
+            <div class="bg-slate-900/90 border border-slate-700 rounded-2xl flex flex-col overflow-hidden shadow-2xl">
+                <div class="bg-slate-800 px-4 py-2.5 border-b border-slate-700 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                        <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                        <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+                        <span class="text-xs sm:text-sm text-slate-300 font-medium ml-2 code-font">index.html</span>
+                    </div>
+                    <span class="text-xs text-slate-400">Kodni bu yerga yozing 👇</span>
+                </div>
+
+                <!-- Quick Tag Buttons for Kids -->
+                <div class="bg-slate-800/60 p-2.5 border-b border-slate-700 flex flex-wrap gap-1.5 items-center">
+                    <span class="text-xs text-indigo-300 mr-1 font-medium">Tez teglar:</span>
+                    <div id="quick-tags" class="flex flex-wrap gap-1.5">
+                        <!-- Dynamically populated based on level -->
+                    </div>
+                </div>
+
+                <!-- Textarea -->
+                <textarea id="code-editor" spellcheck="false" placeholder="HTML kodini shu yerga yozing..." 
+                    class="flex-1 w-full bg-slate-950 text-emerald-300 code-font text-base sm:text-lg p-4 outline-none resize-none min-h-[220px] leading-relaxed focus:ring-2 focus:ring-inset focus:ring-indigo-500"></textarea>
+
+                <!-- Action Bar -->
+                <div class="bg-slate-800 p-3 border-t border-slate-700 flex flex-wrap items-center justify-between gap-2">
+                    <div id="status-message" class="text-sm font-medium text-slate-300 flex items-center gap-1.5">
+                        <span>✍️</span> Kodingizni yozib, «Tekshirish» tugmasini bosing.
+                    </div>
+                    <button id="check-btn" class="btn-3d bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-bold px-6 py-2.5 rounded-xl text-base flex items-center gap-2 ml-auto">
+                        ✅ Tekshirish
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right: Live Preview (Fake Browser) -->
+            <div class="bg-white rounded-2xl border-4 border-indigo-400/50 flex flex-col overflow-hidden shadow-2xl min-h-[300px]">
+                <!-- Browser Top Bar -->
+                <div class="bg-slate-200 px-3 py-2 border-b border-slate-300 flex items-center gap-2">
+                    <div class="flex gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+                    </div>
+                    <div class="flex-1 bg-white rounded-lg px-3 py-1 text-xs text-slate-500 flex items-center gap-1.5 border border-slate-300 truncate">
+                        <span>🔒</span>
+                        <span class="code-font truncate">mening-birinchi-saytim.uz</span>
+                    </div>
+                    <span class="text-xs font-bold text-indigo-600 bg-indigo-100 px-2 py-0.5 rounded-md">JONLI NATIJA</span>
+                </div>
+                
+                <!-- Preview Output -->
+                <div id="preview-frame" class="flex-1 p-5 overflow-y-auto break-words">
+                    <!-- Rendered HTML goes here -->
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Custom Success / Completion Modal (No alert()) -->
+    <div id="modal-overlay" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+        <div id="modal-card" class="bg-gradient-to-b from-indigo-900 to-slate-900 border-2 border-amber-400 rounded-3xl p-6 sm:p-8 max-w-md w-full text-center shadow-2xl transform scale-95 transition-transform duration-200">
+            <div id="modal-emoji" class="text-6xl mb-3 animate-bounce">🎉</div>
+            <h3 id="modal-title" class="text-2xl sm:text-3xl font-bold text-amber-400 mb-2">Barakalla!</h3>
+            <p id="modal-text" class="text-indigo-100 text-base sm:text-lg mb-6">
+                Siz topshiriqni a'lo darajada bajardingiz!
+            </p>
+            <div class="flex justify-center gap-3">
+                <button id="modal-next-btn" class="btn-3d bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-900 font-bold px-6 py-3 rounded-xl text-lg w-full">
+                    Keyingi bosqich ➡️
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- SOUND EFFECTS (Tone.js) ---
+        let soundEnabled = true;
+        const synth = new Tone.PolySynth(Tone.Synth).toDestination();
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                if (Tone.context.state !== 'running') Tone.context.resume();
+                if (type === 'click') {
+                    synth.triggerAttackRelease('C5', '16n', undefined, 0.15);
+                } else if (type === 'success') {
+                    const now = Tone.now();
+                    synth.triggerAttackRelease('C5', '8n', now, 0.3);
+                    synth.triggerAttackRelease('E5', '8n', now + 0.12, 0.3);
+                    synth.triggerAttackRelease('G5', '8n', now + 0.24, 0.3);
+                    synth.triggerAttackRelease('C6', '4n', now + 0.36, 0.35);
+                } else if (type === 'error') {
+                    const now = Tone.now();
+                    synth.triggerAttackRelease('A3', '8n', now, 0.2);
+                    synth.triggerAttackRelease('F3', '8n', now + 0.15, 0.2);
+                }
+            } catch (e) {
+                console.log('Audio error:', e);
+            }
+        }
+
+        document.getElementById('sound-toggle').addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-toggle').textContent = soundEnabled ? '🔊' : '🔇';
+        });
+
+        // --- CONFETTI EFFECT ---
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function launchConfetti() {
+            const colors = ['#facc15', '#38bdf8', '#4ade80', '#f472b6', '#a78bfa', '#fb923c'];
+            for (let i = 0; i < 80; i++) {
+                particles.push({
+                    x: canvas.width / 2,
+                    y: canvas.height / 2,
+                    vx: (Math.random() - 0.5) * 14,
+                    vy: (Math.random() - 1) * 12 - 2,
+                    size: Math.random() * 8 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    gravity: 0.35,
+                    rotation: Math.random() * 360,
+                    vRot: (Math.random() - 0.5) * 10
+                });
+            }
+            if (particles.length <= 80) animateConfetti();
+        }
+
+        function animateConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, idx) => {
+                p.vy += p.gravity;
+                p.x += p.vx;
+                p.y += p.vy;
+                p.rotation += p.vRot;
+
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate((p.rotation * Math.PI) / 180);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+                ctx.restore();
+
+                if (p.y > canvas.height + 20) particles.splice(idx, 1);
+            });
+            if (particles.length > 0) requestAnimationFrame(animateConfetti);
+        }
+
+        // --- LEVELS DATA (5-6th Grade Uzbek Curriculum) ---
+        const levels = [
+            {
+                id: 1,
+                title: "1. Katta sarlavha yaratish",
+                tag: "<h1> ... </h1>",
+                desc: "Har bir saytning katta nomi bo'ladi! <code class='bg-slate-900/60 text-cyan-300 px-1.5 py-0.5 rounded code-font'>&lt;h1&gt;</code> va <code class='bg-slate-900/60 text-cyan-300 px-1.5 py-0.5 rounded code-font'>&lt;/h1&gt;</code> teglari orasiga <b>Salom Dunyo</b> yoki o'z ismingizni yozing.",
+                hint: "Misol: <h1>Salom Dunyo</h1>",
+                starter: "",
+                quickTags: ["<h1></h1>"],
+                check: (html, doc) => {
+                    const h1 = doc.querySelector('h1');
+                    if (!h1) return { ok: false, msg: "<h1> tegi topilmadi! Yuqoridagi tugmani bosib qo'shing." };
+                    if (h1.textContent.trim().length < 2) return { ok: false, msg: "<h1> va </h1> orasiga matn yozing!" };
+                    return { ok: true, msg: "Zo'r! Siz birinchi katta sarlavhani yaratdingiz!" };
+                }
+            },
+            {
+                id: 2,
+                title: "2. Oddiy matn (Abzas) yozish",
+                tag: "<p> ... </p>",
+                desc: "Endi o'zingiz haqingizda ma'lumot yozamiz. <code class='bg-slate-900/60 text-cyan-300 px-1.5 py-0.5 rounded code-font'>&lt;p&gt;</code> tegi abzas (matn) uchun ishlatiladi. <b>Men maktabda o'qiyman</b> kabi matn yozing.",
+                hint: "Misol: <p>Men 5-sinfda o'qiyman.</p>",
+                starter: "<h1>Mening saytim</h1>\n",
+                quickTags: ["<p></p>", "<br>"],
+                check: (html, doc) => {
+                    const p = doc.querySelector('p');
+                    if (!p) return { ok: false, msg: "<p> tegi topilmadi! Uni qo'shishga urinib ko'ring." };
+                    if (p.textContent.trim().length < 5) return { ok: false, msg: "<p> va </p> orasiga kamida birorta gap yozing." };
+                    return { ok: true, msg: "Ajoyib! Matn abzas ichida chiroyli chiqdi!" };
+                }
+            },
+            {
+                id: 3,
+                title: "3. Matnni qalin va kursiv qilish",
+                tag: "<b> va <i>",
+                desc: "Muhim so'zni ajratib ko'rsatish uchun <code class='bg-slate-900/60 text-cyan-300 px-1.5 py-0.5 rounded code-font'>&lt;b&gt;</code> (qalin) va <code class='bg-slate-900/60 text-cyan-300 px-1.5 py-0.5 rounded code-font'>&lt;i&gt;</code> (qiyshiq/kursiv) teglaridan foydalanamiz. Ikkalasini ham ishlating!",
+                hint: "Misol: <p>Men <b>dasturlashni</b> va <i>o'yinlarni</i> yaxshi ko'raman.</p>",
+                starter: "<p>Men HTML ni yaxshi ko'raman.</p>",
+                quickTags: ["<b></b>", "<i></i>", "<p></p>"],
+                check: (html, doc) => {
+                    const b = doc.querySelector('b, strong');
+                    const i = doc.querySelector('i, em');
+                    if (!b) return { ok: false, msg: "<b>...</b> tegidan foydalanib birorta so'zni qalin qiling." };
+                    if (!i) return { ok: false, msg: "<i>...</i> tegidan foydalanib birorta so'zni kursiv (qiyshiq) qiling." };
+                    if (b.textContent.trim().length < 1 || i.textContent.trim().length < 1) return { ok: false, msg: "Teglar ichiga so'z yozishni unutmang!" };
+                    return { ok: true, msg: "Barakalla! Qalin va kursiv so'zlar juda chiroyli chiqdi!" };
+                }
+            },
+            {
+                id: 4,
+                title: "4. Tugma (Button) yaratish",
+                tag: "<button> ... </button>",
+                desc: "Saytlar qiziqarli bo'lishi uchun tugmalar kerak! <code class='bg-slate-900/60 text-cyan-300 px-1.5 py-0.5 rounded code-font'>&lt;button&gt;</code> tegi yordamida bosiladigan tugma yarating.",
+                hint: "Misol: <button>Meni bosing!</button>",
+                starter: "<h1>Salom!</h1>\n<p>O'yinni boshlash uchun tugmani bosing:</p>\n",
+                quickTags: ["<button></button>"],
+                check: (html, doc) => {
+                    const btn = doc.querySelector('button');
+                    if (!btn) return { ok: false, msg: "<button> tegi topilmadi!" };
+                    if (btn.textContent.trim().length < 1) return { ok: false, msg: "Tugma ichiga nom yozing, masalan: Boshlash" };
+                    return { ok: true, msg: "Ofarin! Endi o'ng tomondagi tugmani bosib ko'rishingiz mumkin!" };
+                }
+            },
+            {
+                id: 5,
+                title: "5. Ro'yxat (List) tuzish",
+                tag: "<ul> va <li>",
+                desc: "Sevimli mevalaringiz yoki darslaringiz ro'yxatini tuzing! <code class='bg-slate-900/60 text-cyan-300 px-1.5 py-0.5 rounded code-font'>&lt;ul&gt;</code> — bu ro'yxat, uning ichidagi har bir element esa <code class='bg-slate-900/60 text-cyan-300 px-1.5 py-0.5 rounded code-font'>&lt;li&gt;</code> bo'ladi. Kamida 2 ta element qo'shing.",
+                hint: "Misol:\n<ul>\n  <li>Olma</li>\n  <li>Banan</li>\n</ul>",
+                starter: "<h2>Sevimli mevalarim:</h2>\n<ul>\n  <li>Olma</li>\n</ul>",
+                quickTags: ["<ul>\n  <li></li>\n</ul>", "<li></li>"],
+                check: (html, doc) => {
+                    const ul = doc.querySelector('ul, ol');
+                    const items = doc.querySelectorAll('li');
+                    if (!ul) return { ok: false, msg: "<ul> tegi topilmadi!" };
+                    if (items.length < 2) return { ok: false, msg: "Ro'yxatda kamida 2 ta <li> element bo'lishi kerak." };
+                    return { ok: true, msg: "A'lo! Ro'yxat tuzishni o'rganib oldingiz!" };
+                }
+            },
+            {
+                id: 6,
+                title: "6. Yakuniy loyiha: Rasm va Havola",
+                tag: "<img> va <a>",
+                desc: "Tabriklaymiz, siz oxirgi bosqichdasiz! Saytingizga havola (<code class='bg-slate-900/60 text-cyan-300 px-1.5 py-0.5 rounded code-font'>&lt;a href=\"...\"&gt;</code>) qo'shing va o'zingiz xohlagan barcha teglarni birlashtiring!",
+                hint: "Misol: <a href=\"https://google.com\">Google sayti</a>",
+                starter: "<h1>Mening birinchi saytim!</h1>\n<p>Bu saytni men <b>HTML</b> da yaratdim!</p>\n",
+                quickTags: ["<a href=\"https://google.com\">Havola</a>", "<button>Layk bosish</button>", "<h2></h2>"],
+                check: (html, doc) => {
+                    const a = doc.querySelector('a');
+                    if (!a) return { ok: false, msg: "<a> havola tegi topilmadi! «Havola» tugmasini bosib qo'shing." };
+                    if (a.textContent.trim().length < 2) return { ok: false, msg: "Havola ichiga matn yozing!" };
+                    return { ok: true, msg: "SUPER! Siz haqiqiy HTML Ustasi bo'ldingiz!" };
+                }
+            }
+        ];
+
+        // --- GAME STATE ---
+        let currentLevelIdx = 0;
+        let completedLevels = new Set();
+        let score = 0;
+
+        // DOM Elements
+        const editor = document.getElementById('code-editor');
+        const preview = document.getElementById('preview-frame');
+        const levelIndicator = document.getElementById('level-indicator');
+        const scoreDisplay = document.getElementById('score-display');
+        const missionBadge = document.getElementById('mission-badge');
+        const missionTagBadge = document.getElementById('mission-tag-badge');
+        const missionTitle = document.getElementById('mission-title');
+        const missionDesc = document.getElementById('mission-desc');
+        const hintBox = document.getElementById('hint-box');
+        const hintText = document.getElementById('hint-text');
+        const quickTagsContainer = document.getElementById('quick-tags');
+        const levelPillsContainer = document.getElementById('level-pills');
+        const statusMsg = document.getElementById('status-message');
+        const modalOverlay = document.getElementById('modal-overlay');
+        const modalTitle = document.getElementById('modal-title');
+        const modalText = document.getElementById('modal-text');
+        const modalEmoji = document.getElementById('modal-emoji');
+        const modalNextBtn = document.getElementById('modal-next-btn');
+
+        // --- RENDER FUNCTIONS ---
+        function updatePreview() {
+            const code = editor.value;
+            // Basic sanitization: strip <script> tags for safety in classroom
+            const safeCode = code.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '');
+            preview.innerHTML = safeCode || '<div class="text-slate-400 italic text-center mt-12">Bu yerda saytingiz natijasi ko\'rinadi... ✨</div>';
+        }
+
+        function renderLevelPills() {
+            levelPillsContainer.innerHTML = '';
+            levels.forEach((lvl, idx) => {
+                const btn = document.createElement('button');
+                const isDone = completedLevels.has(lvl.id);
+                const isActive = idx === currentLevelIdx;
+
+                let cls = "px-3 py-1.5 rounded-xl text-sm font-bold transition flex items-center gap-1.5 border ";
+                if (isActive) {
+                    cls += "bg-amber-400 text-slate-900 border-amber-300 shadow-lg scale-105";
+                } else if (isDone) {
+                    cls += "bg-emerald-600/80 text-white border-emerald-400/50 hover:bg-emerald-500";
+                } else {
+                    cls += "bg-slate-800/80 text-slate-300 border-slate-700 hover:bg-slate-700";
+                }
+                btn.className = cls;
+                btn.innerHTML = `${isDone ? '✅' : idx + 1 + '.'} <span class="hidden sm:inline">${lvl.tag}</span>`;
+                btn.addEventListener('click', () => {
+                    playSound('click');
+                    loadLevel(idx);
+                });
+                levelPillsContainer.appendChild(btn);
+            });
+        }
+
+        function loadLevel(idx) {
+            currentLevelIdx = idx;
+            const lvl = levels[idx];
+
+            levelIndicator.textContent = `${idx + 1} / ${levels.length}`;
+            missionBadge.textContent = `${idx + 1}-Topshiriq`;
+            missionTagBadge.textContent = lvl.tag;
+            missionTitle.textContent = lvl.title;
+            missionDesc.innerHTML = lvl.desc;
+            hintText.textContent = lvl.hint;
+            hintBox.classList.add('hidden');
+
+            editor.value = lvl.starter;
+            updatePreview();
+            statusMsg.innerHTML = `<span>✍️</span> Kodingizni yozib, «Tekshirish» tugmasini bosing.`;
+            statusMsg.className = "text-sm font-medium text-slate-300 flex items-center gap-1.5";
+
+            // Render Quick Tag Buttons
+            quickTagsContainer.innerHTML = '';
+            lvl.quickTags.forEach(tagStr => {
+                const chip = document.createElement('button');
+                chip.className = "tag-chip bg-indigo-600 hover:bg-indigo-500 text-white code-font text-xs sm:text-sm font-bold px-2.5 py-1 rounded-lg border border-indigo-400/40";
+                chip.textContent = tagStr.replace(/\n/g, ' ');
+                chip.addEventListener('click', () => {
+                    playSound('click');
+                    insertAtCursor(editor, tagStr);
+                    updatePreview();
+                    editor.focus();
+                });
+                quickTagsContainer.appendChild(chip);
+            });
+
+            renderLevelPills();
+        }
+
+        function insertAtCursor(textarea, text) {
+            const start = textarea.selectionStart;
+            const end = textarea.selectionEnd;
+            const before = textarea.value.substring(0, start);
+            const after = textarea.value.substring(end, textarea.value.length);
+            textarea.value = before + text + after;
+            textarea.selectionStart = textarea.selectionEnd = start + text.length;
+        }
+
+        // --- EVENT LISTENERS ---
+        editor.addEventListener('input', updatePreview);
+
+        document.getElementById('hint-btn').addEventListener('click', () => {
+            playSound('click');
+            hintBox.classList.toggle('hidden');
+        });
+
+        document.getElementById('reset-btn').addEventListener('click', () => {
+            playSound('click');
+            editor.value = levels[currentLevelIdx].starter;
+            updatePreview();
+            statusMsg.innerHTML = `<span>🔄</span> Kod boshlang'ich holatga qaytarildi.`;
+        });
+
+        // Smart beginner HTML syntax checker for 5-6th graders
+        function checkCommonMistakes(code, levelId) {
+            const trimmed = code.trim();
+            if (!trimmed) {
+                return "Kod maydoni bo'sh! Yuqoridagi teglardan birini bosing yoki kod yozing.";
+            }
+            const openBrackets = (trimmed.match(/</g) || []).length;
+            const closeBrackets = (trimmed.match(/>/g) || []).length;
+            if (openBrackets !== closeBrackets) {
+                return "Qavslarda xato! Har bir '<' belgisi uchun '>' yopuvchi belgisi bo'lishi kerak.";
+            }
+
+            // Check unclosed main tag for each level
+            const tagMap = { 1: 'h1', 2: 'p', 4: 'button', 5: 'ul', 6: 'a' };
+            const reqTag = tagMap[levelId];
+            if (reqTag) {
+                const hasOpen = new RegExp(`<${reqTag}(\\s|>)`, 'i').test(trimmed);
+                const hasClose = new RegExp(`</${reqTag}\\s*>`, 'i').test(trimmed);
+                if (hasOpen && !hasClose) {
+                    return `<${reqTag}> tegi ochilgan, lekin yopilmagan! Oxiriga </${reqTag}> qo'shing.`;
+                }
+            }
+            return null;
+        }
+
+        document.getElementById('check-btn').addEventListener('click', () => {
+            const lvl = levels[currentLevelIdx];
+            const commonError = checkCommonMistakes(editor.value, lvl.id);
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(editor.value, 'text/html');
+            const result = commonError ? { ok: false, msg: commonError } : lvl.check(editor.value, doc);
+
+            if (result.ok) {
+                playSound('success');
+                launchConfetti();
+
+                if (!completedLevels.has(lvl.id)) {
+                    completedLevels.add(lvl.id);
+                    score += 100;
+                    scoreDisplay.textContent = score;
+                }
+                renderLevelPills();
+
+                statusMsg.innerHTML = `<span>🎉</span> ${result.msg}`;
+                statusMsg.className = "text-sm font-bold text-emerald-400 flex items-center gap-1.5";
+                editor.classList.remove('ring-rose-500');
+
+                // Show Modal
+                if (currentLevelIdx < levels.length - 1) {
+                    modalEmoji.textContent = "🎉";
+                    modalTitle.textContent = "Barakalla! To'g'ri!";
+                    modalText.textContent = result.msg;
+                    modalNextBtn.textContent = "Keyingi bosqich ➡️";
+                } else {
+                    modalEmoji.textContent = "🏆";
+                    modalTitle.textContent = "Tabriklaymiz, Chempion!";
+                    modalText.textContent = "Siz barcha 6 ta HTML bosqichini muvaffaqiyatli tugatdingiz! Endi siz haqiqiy yosh dasturchisiz!";
+                    modalNextBtn.textContent = "Qaytadan o'ynash 🔄";
+                }
+                modalOverlay.classList.remove('hidden');
+            } else {
+                playSound('error');
+                statusMsg.innerHTML = `<span>⚠️</span> ${result.msg}`;
+                statusMsg.className = "text-sm font-bold text-rose-400 flex items-center gap-1.5";
+                // Shake editor and highlight border briefly
+                editor.classList.remove('animate-shake');
+                void editor.offsetWidth; // trigger reflow
+                editor.classList.add('animate-shake', 'ring-2', 'ring-inset', 'ring-rose-500');
+                setTimeout(() => editor.classList.remove('ring-2', 'ring-inset', 'ring-rose-500'), 1200);
+            }
+        });
+
+        modalNextBtn.addEventListener('click', () => {
+            playSound('click');
+            modalOverlay.classList.add('hidden');
+            if (currentLevelIdx < levels.length - 1) {
+                loadLevel(currentLevelIdx + 1);
+            } else {
+                completedLevels.clear();
+                score = 0;
+                scoreDisplay.textContent = score;
+                loadLevel(0);
+            }
+        });
+
+        // Start Game on Load
+        window.onload = function () {
+            loadLevel(0);
+        };
+    </script>
+</body>
+</html>

@@ -1,346 +1,111 @@
 <!DOCTYPE html>
 <html lang="uz">
-
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#f6f8fc">
-    <title>Darslar kutubxonasi</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Darslar</title>
     <style>
-        :root {
-            color-scheme: light;
-            font-family: Inter, "Segoe UI", Arial, sans-serif;
-            color: #172033;
-            background: #f6f8fc;
-        }
-
-        * {
-            box-sizing: border-box;
-        }
+        * { box-sizing: border-box; }
 
         body {
-            min-width: 320px;
-            min-height: 100vh;
             margin: 0;
-        }
-
-        .page {
-            width: min(100% - 40px, 1000px);
-            margin: 0 auto;
-        }
-
-        header {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 24px 0;
-        }
-
-        .brand-mark {
-            display: grid;
-            width: 42px;
-            height: 42px;
-            place-items: center;
-            border-radius: 13px;
-            background: #e8edff;
-            color: #425bd5;
-            font-size: 19px;
-            font-weight: 800;
-        }
-
-        .brand-name {
-            font-size: 16px;
-            font-weight: 750;
-            letter-spacing: -0.02em;
+            background: #f7f8fa;
+            color: #202735;
+            font: 16px/1.5 Arial, sans-serif;
         }
 
         main {
-            padding: 44px 0 64px;
-        }
-
-        .intro {
-            max-width: 650px;
-            margin-bottom: 30px;
-        }
-
-        .eyebrow {
-            margin: 0 0 10px;
-            color: #5268d8;
-            font-size: 12px;
-            font-weight: 750;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
+            width: min(100% - 32px, 900px);
+            margin: 64px auto;
         }
 
         h1 {
-            margin: 0;
-            font-size: clamp(32px, 6vw, 46px);
-            letter-spacing: -0.045em;
-            line-height: 1.12;
+            margin: 0 0 8px;
+            font-size: 32px;
         }
 
-        .intro-text {
-            margin: 14px 0 0;
-            color: #667085;
-            font-size: 16px;
-            line-height: 1.65;
+        .subtitle {
+            margin: 0 0 28px;
+            color: #687386;
         }
 
-        .toolbar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-            margin-bottom: 16px;
-        }
-
-        .section-title {
-            margin: 0;
-            font-size: 18px;
-            font-weight: 700;
-        }
-
-        .lesson-count {
-            margin-left: 7px;
-            color: #8790a3;
-            font-size: 14px;
-            font-weight: 500;
-        }
-
-        .search {
-            width: min(100%, 280px);
-            padding: 11px 14px;
-            border: 1px solid #e1e6ef;
-            border-radius: 10px;
-            outline: none;
-            background: #fff;
-            color: inherit;
-            font: inherit;
-            font-size: 14px;
-        }
-
-        .search:focus {
-            border-color: #8393ed;
-            box-shadow: 0 0 0 3px #e8edff;
-        }
-
-        .lesson-grid {
+        .lesson-list {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
             gap: 16px;
         }
 
-        .lesson-card {
-            display: flex;
-            min-height: 210px;
-            flex-direction: column;
-            align-items: flex-start;
-            padding: 22px;
-            border: 1px solid #e7eaf1;
-            border-radius: 16px;
+        .lesson {
+            display: block;
+            padding: 20px;
+            border: 1px solid #e3e7ed;
+            border-radius: 10px;
             background: #fff;
             color: inherit;
             text-decoration: none;
-            transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
         }
 
-        .lesson-card:hover {
-            transform: translateY(-2px);
-            border-color: #cbd3fa;
-            box-shadow: 0 12px 30px rgb(34 47 91 / 8%);
+        .lesson:hover {
+            border-color: #9aa8d8;
         }
 
-        .lesson-card:focus-visible {
-            outline: 3px solid #8393ed;
-            outline-offset: 3px;
+        .lesson h2 {
+            margin: 0 0 8px;
+            font-size: 19px;
         }
 
-        .lesson-icon {
-            display: grid;
-            width: 44px;
-            height: 44px;
-            place-items: center;
-            margin-bottom: 18px;
-            border-radius: 12px;
-            background: #f0f2ff;
-            font-size: 21px;
+        .lesson p {
+            margin: 0 0 16px;
+            color: #687386;
         }
 
-        .lesson-meta {
-            margin: 0 0 7px;
-            color: #6674ce;
-            font-size: 12px;
+        .lesson span {
+            color: #4059bc;
             font-weight: 700;
         }
 
-        .lesson-title {
-            margin: 0;
-            font-size: 18px;
-            font-weight: 720;
-            letter-spacing: -0.02em;
-            line-height: 1.35;
-        }
-
-        .lesson-description {
-            margin: 8px 0 20px;
-            color: #737d90;
-            font-size: 14px;
-            line-height: 1.55;
-        }
-
-        .lesson-open {
-            display: flex;
-            align-items: center;
-            gap: 7px;
-            margin-top: auto;
-            color: #425bd5;
-            font-size: 14px;
-            font-weight: 700;
-        }
-
-        .empty-state {
-            grid-column: 1 / -1;
-            padding: 32px 20px;
-            border: 1px dashed #d8deea;
-            border-radius: 14px;
-            color: #737d90;
-            text-align: center;
-        }
-
-        footer {
-            padding: 18px 0 28px;
-            border-top: 1px solid #e8ebf2;
-            color: #8991a1;
-            font-size: 13px;
-        }
-
-        @media (max-width: 560px) {
-            .page {
-                width: min(100% - 28px, 1000px);
-            }
-
-            main {
-                padding-top: 30px;
-            }
-
-            .toolbar {
-                align-items: stretch;
-                flex-direction: column;
-            }
-
-            .search {
-                width: 100%;
-            }
+        @media (max-width: 600px) {
+            main { margin-top: 40px; }
         }
     </style>
 </head>
-
 <body>
-    <div class="page">
-        <header>
-            <div class="brand-mark" aria-hidden="true">&lt;/&gt;</div>
-            <div class="brand-name">Darslar kutubxonasi</div>
-        </header>
-
-        <main>
-            <section class="intro" aria-labelledby="page-title">
-                <p class="eyebrow">O'rganish va mashq qilish</p>
-                <h1 id="page-title">Darsingizni tanlang</h1>
-                <p class="intro-text">Barcha interaktiv darslar bir joyda. Kerakli darsni tanlang va o'rganishni
-                    boshlang.</p>
-            </section>
-
-            <section aria-labelledby="lessons-title">
-                <div class="toolbar">
-                    <h2 class="section-title" id="lessons-title">
-                        Barcha darslar <span class="lesson-count" id="lesson-count"></span>
-                    </h2>
-                    <label>
-                        <span hidden>Darslarni qidirish</span>
-                        <input class="search" id="lesson-search" type="search" placeholder="Darslarni qidirish..."
-                            autocomplete="off">
-                    </label>
-                </div>
-                <div class="lesson-grid" id="lesson-list"></div>
-            </section>
-        </main>
-
-        <footer>Darslar kutubxonasi</footer>
-    </div>
+    <main>
+        <h1>Darslar</h1>
+        <p class="subtitle">O'rganish uchun darsni tanlang.</p>
+        <section class="lesson-list" id="lesson-list" aria-label="Darslar ro'yxati"></section>
+    </main>
 
     <script>
-        // Add new lesson pages here; each lesson is shown as a card on the home screen.
+        // Yangi dars qo'shish uchun ro'yxatga yangi obyekt kiriting:
+        // { title: "Dars nomi", description: "Qisqacha ma'lumot", href: "pages/yangi_dars.html" }
         const lessons = [
             {
                 title: "HTML Ustasi",
-                description: "HTML teglarini o'rganing va o'z sahifangizni yaratib ko'ring.",
-                grade: "5–6-sinflar",
-                subject: "HTML",
-                icon: "💻",
+                description: "5–6-sinflar uchun HTML bo'yicha interaktiv dars.",
                 href: "pages/html_ustasi_5_6_sinflar_uchun_o_rgatuvchi_o_yin.html"
             }
         ];
 
         const lessonList = document.getElementById("lesson-list");
-        const lessonCount = document.getElementById("lesson-count");
-        const searchInput = document.getElementById("lesson-search");
 
-        function renderLessons(query = "") {
-            const searchTerm = query.trim().toLocaleLowerCase("uz");
-            const filteredLessons = lessons.filter((lesson) => {
-                const searchableText = `${lesson.title} ${lesson.description} ${lesson.grade} ${lesson.subject}`;
-                return searchableText.toLocaleLowerCase("uz").includes(searchTerm);
-            });
+        lessons.forEach((lesson) => {
+            const card = document.createElement("a");
+            card.className = "lesson";
+            card.href = lesson.href;
 
-            lessonCount.textContent = `(${filteredLessons.length})`;
-            lessonList.replaceChildren();
+            const title = document.createElement("h2");
+            title.textContent = lesson.title;
 
-            if (filteredLessons.length === 0) {
-                const emptyState = document.createElement("p");
-                emptyState.className = "empty-state";
-                emptyState.textContent = "Bu nomdagi dars topilmadi.";
-                lessonList.appendChild(emptyState);
-                return;
-            }
+            const description = document.createElement("p");
+            description.textContent = lesson.description;
 
-            filteredLessons.forEach((lesson) => {
-                const card = document.createElement("a");
-                card.className = "lesson-card";
-                card.href = lesson.href;
-                card.setAttribute("aria-label", `${lesson.title} darsini ochish`);
+            const linkText = document.createElement("span");
+            linkText.textContent = "Darsni ochish →";
 
-                const icon = document.createElement("span");
-                icon.className = "lesson-icon";
-                icon.setAttribute("aria-hidden", "true");
-                icon.textContent = lesson.icon;
-
-                const meta = document.createElement("p");
-                meta.className = "lesson-meta";
-                meta.textContent = `${lesson.grade} · ${lesson.subject}`;
-
-                const title = document.createElement("h3");
-                title.className = "lesson-title";
-                title.textContent = lesson.title;
-
-                const description = document.createElement("p");
-                description.className = "lesson-description";
-                description.textContent = lesson.description;
-
-                const open = document.createElement("span");
-                open.className = "lesson-open";
-                open.innerHTML = 'Darsni ochish <span aria-hidden="true">→</span>';
-
-                card.append(icon, meta, title, description, open);
-                lessonList.appendChild(card);
-            });
-        }
-
-        searchInput.addEventListener("input", (event) => {
-            renderLessons(event.target.value);
+            card.append(title, description, linkText);
+            lessonList.appendChild(card);
         });
-
-        renderLessons();
     </script>
 </body>
-
 </html>

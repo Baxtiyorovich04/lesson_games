@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML Ustasi 3 — Oddiy HTML Asoslari</title>
+    <style>
+        :root {
+            --ink: #18211f;
+            --muted: #68736f;
+            --paper: #fffdf7;
+            --cream: #f5f1df;
+            --green: #196f50;
+            --green-dark: #11543c;
+            --lime: #c7df58;
+            --orange: #ef8b56;
+            --red: #be4a45;
+            --line: #d8d4c2;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Trebuchet MS", Arial, sans-serif;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at top left, rgba(199, 223, 88, .42), transparent 24rem),
+                linear-gradient(135deg, #edf4e8 0%, #f8f4df 100%);
+        }
+        button, textarea { font: inherit; }
+        button { cursor: pointer; }
+        .shell { width: min(1180px, calc(100% - 28px)); margin: 18px auto 34px; }
+        .topbar {
+            display: flex; align-items: center; justify-content: space-between; gap: 16px;
+            background: rgba(255, 253, 247, .94); border: 1px solid var(--line);
+            border-radius: 22px; padding: 14px 16px; box-shadow: 0 12px 35px rgba(48, 67, 53, .10);
+        }
+        .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+        .brand-mark {
+            width: 48px; height: 48px; flex: 0 0 48px; border-radius: 15px;
+            display: grid; place-items: center; background: var(--lime); font-size: 26px;
+            border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink);
+        }
+        .brand h1 { margin: 0; font-size: clamp(20px, 3vw, 28px); line-height: 1.05; }
+        .brand p { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+        .stats { display: flex; align-items: center; gap: 8px; }
+        .stat {
+            min-height: 44px; display: flex; align-items: center; gap: 7px;
+            background: white; border: 1px solid var(--line); border-radius: 12px;
+            padding: 8px 11px; white-space: nowrap;
+        }
+        .stat strong { color: var(--green); font-size: 18px; }
+        .icon-button {
+            width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 12px;
+            background: white; font-size: 20px;
+        }
+        .mission {
+            margin-top: 16px; display: grid; grid-template-columns: 1fr auto;
+            gap: 18px; align-items: end; background: var(--ink); color: white;
+            border-radius: 22px; padding: 20px 22px; box-shadow: 0 14px 35px rgba(24, 33, 31, .16);
+        }
+        .badges { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 8px; }
+        .badge {
+            border-radius: 999px; padding: 5px 9px; font-size: 12px; font-weight: 800;
+            background: var(--lime); color: var(--ink);
+        }
+        .badge.syntax { background: #315d50; color: #dff7ea; font-family: Consolas, monospace; }
+        .mission h2 { margin: 0 0 6px; font-size: clamp(21px, 3vw, 30px); }
+        .mission p { max-width: 760px; margin: 0; color: #dbe8e1; line-height: 1.55; }
+        code, textarea { font-family: Consolas, "Courier New", monospace; }
+        .mission code { background: rgba(255,255,255,.09); border-radius: 5px; padding: 2px 5px; color: #ecf7a8; }
+        .actions { display: flex; gap: 8px; }
+        .action {
+            min-height: 44px; border: 0; border-radius: 12px; padding: 10px 14px;
+            background: white; color: var(--ink); font-weight: 800;
+        }
+        .action.secondary { background: #3f504b; color: white; }
+        .hint {
+            grid-column: 1 / -1; display: none; border-radius: 12px;
+            background: #eef6c9; color: var(--ink); border: 1px solid #aebc67;
+            padding: 11px 13px; line-height: 1.55;
+        }
+        .hint.open { display: block; }
+        .levels { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 14px 0; }
+        .level {
+            min-height: 58px; border: 1px solid var(--line); border-radius: 13px;
+            background: rgba(255,255,255,.85); color: var(--muted); padding: 7px;
+            text-align: left; font-weight: 800; transition: .16s ease;
+        }
+        .level small { display: block; color: inherit; margin-bottom: 2px; opacity: .75; }
+        .level.active { background: var(--lime); color: var(--ink); border-color: var(--ink); transform: translateY(-2px); }
+        .level.done { background: #e5f3ea; color: var(--green-dark); border-color: #93bda7; }
+        .workspace { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .panel {
+            min-width: 0; min-height: 430px; background: white; border: 1px solid var(--line);
+            border-radius: 18px; overflow: hidden; box-shadow: 0 12px 30px rgba(48, 67, 53, .08);
+        }
+        .editor { display: grid; grid-template-rows: auto auto 1fr auto; background: #202825; color: white; }
+        .panel-head {
+            height: 44px; display: flex; align-items: center; justify-content: space-between;
+            padding: 0 13px; border-bottom: 1px solid rgba(255,255,255,.08);
+        }
+        .dots { display: flex; gap: 6px; align-items: center; }
+        .dot { width: 10px; height: 10px; border-radius: 50%; }
+        .dot.red { background: #de685e; } .dot.yellow { background: #e8c45d; } .dot.green { background: #68b78b; }
+        .filename { margin-left: 7px; color: #cfd9d5; font-size: 13px; }
+        .panel-tip { color: #9fb0aa; font-size: 12px; }
+        .quick-tags {
+            display: flex; align-items: center; flex-wrap: wrap; gap: 7px;
+            padding: 9px 12px; background: #293430; border-bottom: 1px solid rgba(255,255,255,.08);
+        }
+        .quick-tags span { color: #b9c6c1; font-size: 12px; }
+        .tag {
+            border: 1px solid #52635d; background: #384740; color: #eefaf4;
+            border-radius: 8px; padding: 7px 9px; font-family: Consolas, monospace; font-size: 12px;
+        }
+        .tag:hover { background: #466154; }
+        #code-editor {
+            width: 100%; min-height: 260px; resize: none; border: 0; outline: 0;
+            background: #202825; color: #bfe8a7; padding: 16px;
+            font-size: 16px; line-height: 1.62; caret-color: var(--lime);
+        }
+        #code-editor:focus { box-shadow: inset 0 0 0 2px var(--lime); }
+        #code-editor.error { box-shadow: inset 0 0 0 3px #ef7770; animation: shake .32s ease; }
+        .editor-footer {
+            min-height: 68px; display: flex; align-items: center; justify-content: space-between;
+            gap: 10px; padding: 10px 12px; background: #293430; border-top: 1px solid rgba(255,255,255,.08);
+        }
+        #status { min-width: 0; color: #ccd7d3; font-size: 13px; line-height: 1.35; }
+        #status.success { color: #a9e2bd; } #status.error { color: #ffaaa3; }
+        .check {
+            flex: 0 0 auto; min-height: 46px; border: 0; border-radius: 12px;
+            background: var(--lime); color: var(--ink); font-weight: 900; padding: 10px 16px;
+            box-shadow: 0 4px 0 #82952c;
+        }
+        .check:active { transform: translateY(3px); box-shadow: 0 1px 0 #82952c; }
+        .browser { background: var(--paper); }
+        .browser-head {
+            height: 44px; display: flex; align-items: center; gap: 8px;
+            border-bottom: 1px solid var(--line); background: #ecebdc; padding: 0 12px;
+        }
+        .address {
+            min-width: 0; flex: 1; border: 1px solid #d2d0bd; background: white;
+            border-radius: 8px; padding: 5px 9px; color: #718079; font-size: 12px;
+        }
+        .live { flex: 0 0 auto; color: var(--green-dark); background: #dff1e5; border-radius: 7px; padding: 5px 8px; font-size: 11px; font-weight: 900; }
+        #preview {
+            height: 386px; overflow: auto; padding: 20px; color: #26332e;
+            font-family: Georgia, serif; background: var(--paper);
+        }
+        #preview h1, #preview h2, #preview h3 { color: var(--green-dark); }
+        #preview h1 { margin-top: 0; font-size: 32px; }
+        #preview h2 { font-size: 25px; }
+        #preview p { line-height: 1.65; }
+        #preview a { color: #1d6fa3; }
+        #preview button {
+            border: 0; border-radius: 9px; background: var(--orange); color: white;
+            padding: 10px 14px; font-weight: 800;
+        }
+        #preview img { max-width: 230px; max-height: 230px; border-radius: 12px; }
+        #preview ul, #preview ol { padding-left: 24px; }
+        #preview hr { border: 0; height: 2px; background: #ddd8c4; }
+        .empty { height: 100%; display: grid; place-items: center; text-align: center; color: #9c9b8c; font-family: "Trebuchet MS", sans-serif; }
+        .modal-backdrop {
+            position: fixed; inset: 0; z-index: 30; display: none; place-items: center;
+            background: rgba(24,33,31,.72); padding: 18px;
+        }
+        .modal-backdrop.open { display: grid; }
+        .modal {
+            width: min(430px, 100%); text-align: center; background: var(--paper);
+            border: 2px solid var(--lime); border-radius: 24px; padding: 28px;
+            box-shadow: 10px 10px 0 rgba(199,223,88,.7);
+        }
+        .modal .emoji { font-size: 58px; }
+        .modal h3 { margin: 10px 0 7px; font-size: 28px; }
+        .modal p { color: var(--muted); line-height: 1.55; }
+        .modal button {
+            width: 100%; min-height: 48px; border: 0; border-radius: 12px;
+            background: var(--ink); color: white; font-weight: 900;
+        }
+        #confetti { position: fixed; inset: 0; z-index: 25; pointer-events: none; }
+        @keyframes shake { 25% { transform: translateX(-7px); } 50% { transform: translateX(7px); } 75% { transform: translateX(-4px); } }
+        @media (max-width: 900px) {
+            .mission { grid-template-columns: 1fr; }
+            .actions { margin-top: 2px; }
+            .levels { grid-template-columns: repeat(3, 1fr); }
+            .workspace { grid-template-columns: 1fr; }
+            .panel { min-height: 390px; }
+        }
+        @media (max-width: 600px) {
+            .shell { width: min(100% - 16px, 1180px); margin-top: 8px; }
+            .topbar { align-items: flex-start; }
+            .brand-mark { width: 42px; height: 42px; flex-basis: 42px; }
+            .brand p { display: none; }
+            .stats { gap: 5px; }
+            .stat { padding: 7px 8px; }
+            .stat.level-stat { display: none; }
+            .mission { padding: 16px; }
+            .actions { width: 100%; }
+            .actions .action { flex: 1; }
+            .levels { grid-template-columns: repeat(2, 1fr); }
+            .panel-tip { display: none; }
+            .editor-footer { align-items: stretch; flex-direction: column; }
+            .check { width: 100%; }
+            #preview { height: 330px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            * { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="confetti" aria-hidden="true"></canvas>
+    <main class="shell">
+        <header class="topbar">
+            <div class="brand">
+                <div class="brand-mark" aria-hidden="true">〈/〉</div>
+                <div>
+                    <h1>HTML Ustasi 3</h1>
+                    <p>Oddiy HTML asoslari · 5–6-sinflar</p>
+                </div>
+            </div>
+            <div class="stats">
+                <div class="stat level-stat"><span>Bosqich</span><strong id="level-label">1 / 6</strong></div>
+                <div class="stat"><span>⭐</span><strong id="score-label">0</strong></div>
+                <button class="icon-button" id="sound-button" type="button" aria-label="Ovozni o'chirish">🔊</button>
+            </div>
+        </header>
+
+        <section class="mission" aria-labelledby="mission-title">
+            <div>
+                <div class="badges">
+                    <span class="badge" id="mission-badge">1-topshiriq</span>
+                    <span class="badge syntax" id="syntax-badge">&lt;br&gt;</span>
+                </div>
+                <h2 id="mission-title">Matnni yangi qatorga o‘tqazing</h2>
+                <p id="mission-description"></p>
+            </div>
+            <div class="actions">
+                <button class="action" id="hint-button" type="button">💡 Yordam</button>
+                <button class="action secondary" id="reset-button" type="button">↺ Tozalash</button>
+            </div>
+            <div class="hint" id="hint-box">Misol: <code id="hint-text"></code></div>
+        </section>
+
+        <nav class="levels" id="level-pills" aria-label="Dars bosqichlari"></nav>
+
+        <section class="workspace">
+            <article class="panel editor" aria-label="Kod muharriri">
+                <div class="panel-head">
+                    <div class="dots">
+                        <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+                        <span class="filename">topshiriq.html</span>
+                    </div>
+                    <span class="panel-tip">Kodni yozing, so‘ng tekshiring</span>
+                </div>
+                <div class="quick-tags" id="quick-tags"></div>
+                <textarea id="code-editor" spellcheck="false" aria-label="HTML kod muharriri"></textarea>
+                <div class="editor-footer">
+                    <div id="status" role="status" aria-live="polite">✍️ Kodni yozing va “Tekshirish” tugmasini bosing.</div>
+                    <button class="check" id="check-button" type="button">✓ Tekshirish</button>
+                </div>
+            </article>
+
+            <article class="panel browser" aria-label="Jonli natija">
+                <div class="browser-head">
+                    <div class="dots" aria-hidden="true">
+                        <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+                    </div>
+                    <div class="address">🔒 mening-kichik-saytim.uz</div>
+                    <span class="live">JONLI NATIJA</span>
+                </div>
+                <div id="preview"><div class="empty">Kodingiz natijasi shu yerda ko‘rinadi ✨</div></div>
+            </article>
+        </section>
+    </main>
+
+    <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal">
+            <div class="emoji" id="modal-emoji">🎉</div>
+            <h3 id="modal-title">Barakalla!</h3>
+            <p id="modal-text"></p>
+            <button id="modal-button" type="button">Keyingi bosqich →</button>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = "html_ustasi_3_progress";
+
+        const levels = [
+            {
+                id: 1, title: "Matnni yangi qatorga o‘tkazing", syntax: "<br>",
+                description: "Bir gapni ikkinchi qatordan boshlash uchun <code>&lt;br&gt;</code> tegidan foydalaning.",
+                hint: "&lt;p&gt;Bir qator&lt;br&gt;Ikkinchi qator&lt;/p&gt;",
+                starter: "<p>Bir qator</p>",
+                quickTags: ["<br>", "<p></p>"],
+                success: "Zo‘r! <br> yangi qatordan boshladi.",
+                check(html, doc) {
+                    if (!doc.querySelector("br")) return { ok: false, message: "<br> tegi topilmadi." };
+                    const parts = doc.body.innerHTML.split(/<br\s*\/?>/i).filter(part => part.trim().replace(/<[^>]+>/g, "").trim());
+                    return parts.length >= 2
+                        ? { ok: true, message: this.success }
+                        : { ok: false, message: "<br> dan oldin yoki keyin matn yozing." };
+                }
+            },
+            {
+                id: 2, title: "Bo‘limlarni ajrating", syntax: "<hr>",
+                description: "Matn bo‘limlari orasiga chiziq qo‘yish uchun <code>&lt;hr&gt;</code> tegidan foydalaning.",
+                hint: "&lt;p&gt;Birlamchi bo‘lim&lt;/p&gt;&lt;hr&gt;&lt;p&gt;Ikkinchi bo‘lim&lt;/p&gt;",
+                starter: "<h2>Men haqimda</h2>\n<p>Birlamchi ma’lumot</p>",
+                quickTags: ["<hr>", "<h2></h2>", "<p></p>"],
+                success: "Ajoyib! Bo‘limlar endi ajralib turibdi.",
+                check(html, doc) {
+                    if (!doc.querySelector("hr")) return { ok: false, message: "<hr> ajratuvchi tegini qo‘shing." };
+                    return { ok: true, message: this.success };
+                }
+            },
+            {
+                id: 3, title: "Sahifani bloklarga ajrating", syntax: "<div>",
+                description: "Bir nechta elementni guruhlash uchun <code>&lt;div&gt;</code> ichiga birlashtiring.",
+                hint: "&lt;div&gt;\n  &lt;h2&gt;Mening kartam&lt;/h2&gt;\n  &lt;p&gt;Matn&lt;/p&gt;\n&lt;/div&gt;",
+                starter: "",
+                quickTags: ["<div></div>", "<h2></h2>", "<p></p>"],
+                success: "Barakalla! Siz elementlarni div ichida guruhladingiz.",
+                check(html, doc) {
+                    const div = doc.querySelector("div");
+                    if (!div) return { ok: false, message: "<div> tegi topilmadi." };
+                    if (!div.textContent.trim()) return { ok: false, message: "<div> ichiga matn yoki element qo‘shing." };
+                    return { ok: true, message: this.success };
+                }
+            },
+            {
+                id: 4, title: "Matn qismini belgilang", syntax: "<span>",
+                description: "<code>&lt;span&gt;</code> yordamida jumla ichidagi alohida so‘zni belgilang.",
+                hint: "&lt;p&gt;Men &lt;span&gt;HTML&lt;/span&gt; o‘rganaman.&lt;/p&gt;",
+                starter: "<p>Bu yerda HTML yozuvi bor.</p>",
+                quickTags: ["<span></span>", "<strong></strong>", "<p></p>"],
+                success: "Zo‘r! Span ichidagi so‘zni aniq belgiladingiz.",
+                check(html, doc) {
+                    const span = doc.querySelector("span");
+                    if (!span) return { ok: false, message: "<span> tegi qo‘shilmagan." };
+                    if (!span.textContent.trim()) return { ok: false, message: "<span> ichiga so‘z yozing." };
+                    return { ok: true, message: this.success };
+                }
+            },
+            {
+                id: 5, title: "Rasm qo‘shing", syntax: "<img>",
+                description: "Rasmni ko‘rsatish uchun <code>&lt;img src=\"...\" alt=\"...\"&gt;</code> yozing.",
+                hint: "&lt;img src=&quot;https://picsum.photos/300&quot; alt=&quot;Tasodifiy rasm&quot;&gt;",
+                starter: "<h2>Mening rasmlarim</h2>\n",
+                quickTags: ["<img src=\"https://picsum.photos/300\" alt=\"Rasm\">", "<h2></h2>", "<p></p>"],
+                success: "Ajoyib! Rasm tegining manzili va alt matni bor.",
+                check(html, doc) {
+                    const img = doc.querySelector("img");
+                    if (!img) return { ok: false, message: "<img> rasm tegini qo‘shing." };
+                    if (!img.getAttribute("src")) return { ok: false, message: "img tegiga src manzili yozing." };
+                    if (!img.getAttribute("alt")) return { ok: false, message: "img tegiga alt tavsifi qo‘shing." };
+                    return { ok: true, message: this.success };
+                }
+            },
+            {
+                id: 6, title: "Yakuniy mini-sayt", syntax: "<div> · <a> · <img>",
+                description: "Bir blok ichiga sarlavha, tavsif, havola va rasm qo‘shib kichik profil kartasi yarating.",
+                hint: "&lt;div&gt;&lt;h2&gt;Mening saytim&lt;/h2&gt;&lt;p&gt;Salom!&lt;/p&gt;&lt;a href=&quot;https://example.com&quot;&gt;Ochish&lt;/a&gt;&lt;/div&gt;",
+                starter: "<div>\n  \n</div>",
+                quickTags: ["<div></div>", "<h2></h2>", "<p></p>", "<a href=\"https://example.com\">Sayt</a>", "<img src=\"https://picsum.photos/300\" alt=\"Rasm\">"],
+                success: "SUPER! Siz birinchi mini-sayt kartangizni yaratdingiz!",
+                check(html, doc) {
+                    if (!doc.querySelector("div")) return { ok: false, message: "Barcha elementlarni <div> ichiga joylashtiring." };
+                    if (!doc.querySelector("h2")) return { ok: false, message: "Kartaga <h2> sarlavha qo‘shing." };
+                    if (!doc.querySelector("p")) return { ok: false, message: "Kartaga <p> tavsif qo‘shing." };
+                    const link = doc.querySelector("a");
+                    if (!link || !link.getAttribute("href") || !link.textContent.trim()) return { ok: false, message: "Tavsifli va manzilli <a> havolasini qo‘shing." };
+                    return { ok: true, message: this.success };
+                }
+            }
+        ];
+
+        const defaultProgress = { currentLevel: 0, completed: [], score: 0, soundEnabled: true };
+        let progress = loadProgress();
+        let currentLevelIndex = Math.min(progress.currentLevel, levels.length - 1);
+
+        const editor = document.getElementById("code-editor");
+        const preview = document.getElementById("preview");
+        const levelLabel = document.getElementById("level-label");
+        const scoreLabel = document.getElementById("score-label");
+        const missionBadge = document.getElementById("mission-badge");
+        const syntaxBadge = document.getElementById("syntax-badge");
+        const missionTitle = document.getElementById("mission-title");
+        const missionDescription = document.getElementById("mission-description");
+        const hintBox = document.getElementById("hint-box");
+        const hintText = document.getElementById("hint-text");
+        const quickTags = document.getElementById("quick-tags");
+        const levelPills = document.getElementById("level-pills");
+        const status = document.getElementById("status");
+        const modalBackdrop = document.getElementById("modal-backdrop");
+        const modalEmoji = document.getElementById("modal-emoji");
+        const modalTitle = document.getElementById("modal-title");
+        const modalText = document.getElementById("modal-text");
+        const modalButton = document.getElementById("modal-button");
+        const soundButton = document.getElementById("sound-button");
+
+        let audioContext = null;
+
+        function loadProgress() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+                if (!saved || typeof saved !== "object") return { ...defaultProgress };
+                return {
+                    currentLevel: Number.isInteger(saved.currentLevel) ? saved.currentLevel : 0,
+                    completed: Array.isArray(saved.completed) ? saved.completed.filter(id => levels.some(level => level.id === id)) : [],
+                    score: Number.isFinite(saved.score) ? saved.score : 0,
+                    soundEnabled: saved.soundEnabled !== false
+                };
+            } catch (error) {
+                return { ...defaultProgress };
+            }
+        }
+
+        function saveProgress() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+            } catch (error) {
+                console.warn("Progress could not be saved.", error);
+            }
+        }
+
+        function playTone(kind) {
+            if (!progress.soundEnabled) return;
+            try {
+                audioContext = audioContext || new (window.AudioContext || window.webkitAudioContext)();
+                const notes = kind === "success" ? [523, 659, 784] : kind === "error" ? [220, 174] : [440];
+                notes.forEach((frequency, index) => {
+                    const oscillator = audioContext.createOscillator();
+                    const gain = audioContext.createGain();
+                    oscillator.frequency.value = frequency;
+                    oscillator.type = kind === "error" ? "triangle" : "sine";
+                    gain.gain.setValueAtTime(.0001, audioContext.currentTime + index * .08);
+                    gain.gain.exponentialRampToValueAtTime(.12, audioContext.currentTime + index * .08 + .02);
+                    gain.gain.exponentialRampToValueAtTime(.0001, audioContext.currentTime + index * .08 + .16);
+                    oscillator.connect(gain).connect(audioContext.destination);
+                    oscillator.start(audioContext.currentTime + index * .08);
+                    oscillator.stop(audioContext.currentTime + index * .08 + .17);
+                });
+            } catch (error) {
+                // Audio is optional.
+            }
+        }
+
+        function sanitize(html) {
+            const template = document.createElement("template");
+            template.innerHTML = html;
+            template.content.querySelectorAll("script, iframe, object, embed, form").forEach(element => element.remove());
+            template.content.querySelectorAll("*").forEach(element => {
+                [...element.attributes].forEach(attribute => {
+                    const name = attribute.name.toLowerCase();
+                    const value = attribute.value.trim().toLowerCase().replace(/[\u0000-\u001f]/g, "");
+                    if (name.startsWith("on") || name === "srcdoc") element.removeAttribute(attribute.name);
+                    if ((name === "href" || name === "src") && /^(javascript|data|vbscript):/i.test(value)) element.removeAttribute(attribute.name);
+                });
+            });
+            return template.innerHTML;
+        }
+
+        function updatePreview() {
+            const code = sanitize(editor.value);
+            preview.innerHTML = code.trim()
+                ? code
+                : '<div class="empty">Kodingiz natijasi shu yerda ko‘rinadi ✨</div>';
+        }
+
+        function insertAtCursor(text) {
+            const start = editor.selectionStart;
+            const end = editor.selectionEnd;
+            editor.setRangeText(text, start, end, "end");
+            updatePreview();
+            editor.focus();
+            playTone("click");
+        }
+
+        function renderLevels() {
+            levelPills.innerHTML = "";
+            levels.forEach((level, index) => {
+                const button = document.createElement("button");
+                const done = progress.completed.includes(level.id);
+                button.type = "button";
+                button.className = `level${index === currentLevelIndex ? " active" : ""}${done ? " done" : ""}`;
+                button.innerHTML = `<small>${done ? "✓ Tugallangan" : `${index + 1}-bosqich`}</small>${level.syntax}`;
+                button.addEventListener("click", () => {
+                    playTone("click");
+                    loadLevel(index);
+                });
+                levelPills.appendChild(button);
+            });
+        }
+
+        function loadLevel(index) {
+            currentLevelIndex = index;
+            progress.currentLevel = index;
+            saveProgress();
+            const level = levels[index];
+            levelLabel.textContent = `${index + 1} / ${levels.length}`;
+            scoreLabel.textContent = progress.score;
+            missionBadge.textContent = `${index + 1}-topshiriq`;
+            syntaxBadge.textContent = level.syntax;
+            missionTitle.textContent = level.title;
+            missionDescription.innerHTML = level.description;
+            hintText.innerHTML = level.hint;
+            hintBox.classList.remove("open");
+            editor.value = level.starter;
+            editor.classList.remove("error");
+            status.className = "";
+            status.textContent = "✍️ Kodni yozing va “Tekshirish” tugmasini bosing.";
+
+            quickTags.innerHTML = "<span>Tez teglar:</span>";
+            level.quickTags.forEach(tag => {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = "tag";
+                button.textContent = tag.replace(/\n/g, " ");
+                button.addEventListener("click", () => insertAtCursor(tag));
+                quickTags.appendChild(button);
+            });
+            updatePreview();
+            renderLevels();
+        }
+
+        function checkCommonMistakes(html) {
+            if (!html.trim()) return "Kod maydoni bo‘sh. Avval birorta teg qo‘shing.";
+            const less = (html.match(/</g) || []).length;
+            const greater = (html.match(/>/g) || []).length;
+            if (less !== greater) return "Qavslar to‘liq emas. Har bir < belgisiga > belgisi kerak.";
+            return null;
+        }
+
+        function launchConfetti() {
+            const canvas = document.getElementById("confetti");
+            const context = canvas.getContext("2d");
+            canvas.width = innerWidth;
+            canvas.height = innerHeight;
+            const colors = ["#c7df58", "#ef8b56", "#196f50", "#63b7aa", "#f2d98d"];
+            const particles = Array.from({ length: 70 }, () => ({
+                x: canvas.width / 2, y: canvas.height / 3,
+                vx: (Math.random() - .5) * 12, vy: (Math.random() - 1.2) * 10,
+                size: 5 + Math.random() * 7, color: colors[Math.floor(Math.random() * colors.length)],
+                gravity: .28, rotation: Math.random() * 360
+            }));
+            function animate() {
+                context.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach(particle => {
+                    particle.vy += particle.gravity;
+                    particle.x += particle.vx;
+                    particle.y += particle.vy;
+                    particle.rotation += 7;
+                    context.save();
+                    context.translate(particle.x, particle.y);
+                    context.rotate(particle.rotation * Math.PI / 180);
+                    context.fillStyle = particle.color;
+                    context.fillRect(-particle.size / 2, -particle.size / 2, particle.size, particle.size);
+                    context.restore();
+                });
+                if (particles.some(particle => particle.y < canvas.height + 20)) requestAnimationFrame(animate);
+                else context.clearRect(0, 0, canvas.width, canvas.height);
+            }
+            animate();
+        }
+
+        function openModal(result) {
+            const isFinal = currentLevelIndex === levels.length - 1;
+            modalEmoji.textContent = isFinal ? "🏆" : "🎉";
+            modalTitle.textContent = isFinal ? "Tabriklaymiz, Chempion!" : "Barakalla!";
+            modalText.textContent = isFinal
+                ? "Siz barcha 6 bosqichni tugatdingiz va mini-sayt yaratishni o‘rgandingiz!"
+                : result.message;
+            modalButton.textContent = isFinal ? "Qaytadan o‘ynash ↻" : "Keyingi bosqich →";
+            modalBackdrop.classList.add("open");
+            modalButton.focus();
+        }
+
+        editor.addEventListener("input", updatePreview);
+        document.getElementById("hint-button").addEventListener("click", () => {
+            hintBox.classList.toggle("open");
+            playTone("click");
+        });
+        document.getElementById("reset-button").addEventListener("click", () => {
+            editor.value = levels[currentLevelIndex].starter;
+            editor.classList.remove("error");
+            status.className = "";
+            status.textContent = "↺ Kod boshlang‘ich holatga qaytarildi.";
+            updatePreview();
+            playTone("click");
+        });
+        document.getElementById("check-button").addEventListener("click", () => {
+            const commonError = checkCommonMistakes(editor.value);
+            const documentForCheck = new DOMParser().parseFromString(editor.value, "text/html");
+            const level = levels[currentLevelIndex];
+            const result = commonError
+                ? { ok: false, message: commonError }
+                : level.check(editor.value, documentForCheck);
+
+            if (result.ok) {
+                playTone("success");
+                launchConfetti();
+                if (!progress.completed.includes(level.id)) {
+                    progress.completed.push(level.id);
+                    progress.score += 100;
+                }
+                saveProgress();
+                scoreLabel.textContent = progress.score;
+                status.className = "success";
+                status.textContent = `✓ ${result.message}`;
+                renderLevels();
+                openModal(result);
+            } else {
+                playTone("error");
+                status.className = "error";
+                status.textContent = `⚠️ ${result.message}`;
+                editor.classList.remove("error");
+                void editor.offsetWidth;
+                editor.classList.add("error");
+                setTimeout(() => editor.classList.remove("error"), 1200);
+            }
+        });
+
+        modalButton.addEventListener("click", () => {
+            modalBackdrop.classList.remove("open");
+            playTone("click");
+            if (currentLevelIndex < levels.length - 1) {
+                loadLevel(currentLevelIndex + 1);
+            } else {
+                progress = { ...defaultProgress };
+                saveProgress();
+                scoreLabel.textContent = "0";
+                loadLevel(0);
+            }
+        });
+
+        modalBackdrop.addEventListener("click", event => {
+            if (event.target === modalBackdrop) modalBackdrop.classList.remove("open");
+        });
+        document.addEventListener("keydown", event => {
+            if (event.key === "Escape") modalBackdrop.classList.remove("open");
+        });
+        soundButton.addEventListener("click", () => {
+            progress.soundEnabled = !progress.soundEnabled;
+            soundButton.textContent = progress.soundEnabled ? "🔊" : "🔇";
+            soundButton.setAttribute("aria-label", progress.soundEnabled ? "Ovozni o'chirish" : "Ovozni yoqish");
+            saveProgress();
+            if (progress.soundEnabled) playTone("click");
+        });
+
+        soundButton.textContent = progress.soundEnabled ? "🔊" : "🔇";
+        soundButton.setAttribute("aria-label", progress.soundEnabled ? "Ovozni o'chirish" : "Ovozni yoqish");
+        loadLevel(currentLevelIndex);
+    </script>
+</body>
+</html>
